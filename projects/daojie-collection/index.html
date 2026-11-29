@@ -86,23 +86,23 @@
 .bpage{position:relative;width:var(--pw);aspect-ratio:1/1.414;background:var(--paper);color:var(--ink);
   box-shadow:0 1px 2px rgba(22,22,26,.08),0 6px 22px rgba(22,22,26,.08);overflow:hidden;container-type:inline-size;cursor:default;outline-offset:4px}
 :root[data-theme="dark"] .bpage{box-shadow:0 0 0 1px rgba(255,255,255,.06);filter:brightness(.93)}
-.bpage .run{position:absolute;top:5.2cqw;left:0;right:0;text-align:center;font:400 max(2.3cqw,9px)/1 "Noto Serif SC",serif;letter-spacing:.3em;color:var(--mute)}
+.bpage .run{position:absolute;top:5.2cqw;left:0;right:0;text-align:center;font:400 max(2.1cqw,9px)/1 "Songti SC","STSong","SimSun","Noto Serif SC",serif;letter-spacing:.3em;color:var(--mute)}
 .bpage .folio{position:absolute;bottom:5cqw;left:0;right:0;text-align:center;font:400 max(2.4cqw,9px)/1 "Lora",serif;color:var(--mute)}
 .bpage .en-tag{position:absolute;top:4.6cqw;right:5cqw;font:400 max(2.1cqw,8px)/1 "Lora",serif;letter-spacing:.2em;color:var(--mute);z-index:4}
-.zh{position:absolute;inset:12cqw 10cqw 12cqw 10cqw;overflow:hidden;font-family:"Noto Serif SC","Songti SC",serif;font-size:max(3.15cqw,11px);line-height:1.9;text-align:justify}
+.zh{position:absolute;inset:12cqw 13cqw 12cqw 13cqw;overflow:hidden;font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;font-size:max(2.55cqw,11px);line-height:1.8;text-align:justify}
 .zh p{margin:0 0 .55em;text-indent:2em}
 .zh p.cont{text-indent:0}
-.zh .title{text-indent:0;text-align:center;font-weight:600;font-size:1.45em;letter-spacing:.12em;line-height:1.5;margin:1.6em 0 .5em}
+.zh .title{text-indent:0;text-align:center;font-weight:600;font-size:1.75em;letter-spacing:.12em;line-height:1.45;margin:1.4em 0 .5em}
 .zh .sub{text-indent:0;text-align:center;font-size:.95em;color:var(--mute);margin:-.2em 0 .8em}
 .zh .byline{text-indent:0;text-align:center;font-size:.9em;color:var(--mute);margin:0 0 1.6em}
 .zh .sign{text-indent:0;text-align:right;font-size:.92em;color:var(--mute);margin:0}
 .zh .head{text-indent:0;font-weight:600;margin:1em 0 .5em}
-.zh .prompt{text-indent:0;font-size:.88em;color:#5f5a52;margin:0 0 .45em}
-.zh .quote{text-indent:0;font-size:.92em;padding-left:1.5em;color:#3f3b35}
+.zh .prompt{text-indent:0;font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC","STSong","Noto Serif SC",serif;color:#4f4a43;margin:0 0 .45em}
+.zh .quote{text-indent:0;font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC","STSong","Noto Serif SC",serif;padding-left:2em;color:#3f3b35}
 .zh .verse{text-indent:0;padding-left:1.5em}
 .zh .center{text-indent:0;text-align:center}
-.en{position:absolute;inset:0;z-index:3;box-sizing:border-box;padding:12cqw 10cqw 12cqw 10cqw;background:var(--paper);color:var(--ink);
-  font-family:"Lora",Georgia,serif;font-size:calc(max(2.95cqw,10.5px) * var(--s,1));line-height:1.5;text-align:left;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s}
+.en{position:absolute;inset:0;z-index:3;box-sizing:border-box;padding:12cqw 13cqw 12cqw 13cqw;background:var(--paper);color:var(--ink);
+  font-family:"Lora",Georgia,serif;font-size:calc(max(2.6cqw,10px) * var(--s,1));line-height:1.5;text-align:left;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s}
 .en p{margin:0 0 .6em}
 .en .title{text-align:center;font-weight:600;font-size:1.3em;line-height:1.3;margin:1.6em 0 .4em}
 .en .sub{text-align:center;font-style:italic;color:var(--mute);margin:-.1em 0 .7em}
@@ -115,7 +115,7 @@
 @media (hover:hover){ .bpage.has-en:hover .en{opacity:1} }
 .bpage.has-en:focus-visible .en,.bpage.has-en.is-en .en{opacity:1}
 /* cover + contents */
-.cover-zh{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;padding-bottom:16cqw}
+.cover-zh{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;padding-bottom:16cqw}
 .cover-zh .t{font-size:8cqw;letter-spacing:.35em;font-weight:600;margin-left:.35em}
 .cover-zh .b{margin-top:5cqw;font-size:3cqw;letter-spacing:.3em;color:var(--mute)}
 .en.cover{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 8cqw 16cqw;text-align:center}
@@ -144,6 +144,8 @@
   const chars = Array.from(new Set(raw.replace(/[\x00-\x7f]/g, ""))).join("");
   const ready = Promise.race([
     Promise.all([
+      document.fonts.load('400 16px "Songti SC"', chars),
+      document.fonts.load('400 16px "Kaiti SC"', chars),
       document.fonts.load('400 16px "Noto Serif SC"', chars),
       document.fonts.load('600 16px "Noto Serif SC"', chars),
       document.fonts.load('400 16px "Lora"', "Abc"),
