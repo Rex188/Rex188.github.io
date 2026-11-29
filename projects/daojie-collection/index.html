@@ -89,10 +89,10 @@
 .bpage .run{position:absolute;top:5.2cqw;left:0;right:0;text-align:center;font:400 max(2.1cqw,9px)/1 "Songti SC","STSong","SimSun","Noto Serif SC",serif;letter-spacing:.3em;color:var(--mute)}
 .bpage .folio{position:absolute;bottom:5cqw;left:0;right:0;text-align:center;font:400 max(2.4cqw,9px)/1 "Lora",serif;color:var(--mute)}
 .bpage .en-tag{position:absolute;top:4.6cqw;right:5cqw;font:400 max(2.1cqw,8px)/1 "Lora",serif;letter-spacing:.2em;color:var(--mute);z-index:4}
-.zh{position:absolute;inset:12cqw 13cqw 12cqw 13cqw;overflow:hidden;font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;font-size:max(2.55cqw,11px);line-height:1.8;text-align:justify}
-.zh p{margin:0 0 .55em;text-indent:2em}
+.zh{position:absolute;inset:15cqw 16cqw 13cqw 16cqw;overflow:hidden;font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;font-size:max(2.45cqw,11px);line-height:1.55;letter-spacing:.05em;text-align:left;line-break:strict;hanging-punctuation:allow-end}
+.zh p{margin:0 0 1em;text-indent:2em}
 .zh p.cont{text-indent:0}
-.zh .title{text-indent:0;text-align:center;font-weight:600;font-size:1.75em;letter-spacing:.12em;line-height:1.45;margin:1.4em 0 .5em}
+.zh .title{text-indent:0;text-align:center;font-weight:600;font-size:1.6em;letter-spacing:.15em;line-height:1.4;margin:1.2em 0 .6em}
 .zh .sub{text-indent:0;text-align:center;font-size:.95em;color:var(--mute);margin:-.2em 0 .8em}
 .zh .byline{text-indent:0;text-align:center;font-size:.9em;color:var(--mute);margin:0 0 1.6em}
 .zh .sign{text-indent:0;text-align:right;font-size:.92em;color:var(--mute);margin:0}
@@ -101,9 +101,9 @@
 .zh .quote{text-indent:0;font-family:"Kaiti SC","STKaiti","KaiTi","Songti SC","STSong","Noto Serif SC",serif;padding-left:2em;color:#3f3b35}
 .zh .verse{text-indent:0;padding-left:1.5em}
 .zh .center{text-indent:0;text-align:center}
-.en{position:absolute;inset:0;z-index:3;box-sizing:border-box;padding:12cqw 13cqw 12cqw 13cqw;background:var(--paper);color:var(--ink);
+.en{position:absolute;inset:0;z-index:3;box-sizing:border-box;padding:13cqw 11cqw 12cqw 11cqw;background:var(--paper);color:var(--ink);
   font-family:"Lora",Georgia,serif;font-size:calc(max(2.6cqw,10px) * var(--s,1));line-height:1.5;text-align:left;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .35s}
-.en p{margin:0 0 .6em}
+.en p{margin:0 0 .65em}
 .en .title{text-align:center;font-weight:600;font-size:1.3em;line-height:1.3;margin:1.6em 0 .4em}
 .en .sub{text-align:center;font-style:italic;color:var(--mute);margin:-.1em 0 .7em}
 .en .byline{text-align:center;font-style:italic;color:var(--mute);margin:0 0 1.5em}
@@ -174,7 +174,9 @@
     el.tabIndex = 0;
     const zh = document.createElement("div"); zh.className = "zh";
     el.appendChild(zh);
-    const pg = { el, zh, en: [], num: pages.length + 1, opts };
+    const enBox = document.createElement("div"); enBox.className = "en"; enBox.style.setProperty("--s", "0.86");
+    el.appendChild(enBox);
+    const pg = { el, zh, en: [], enBox, num: pages.length + 1, opts };
     pages.push(pg);
     staging.appendChild(el);
     return pg;
@@ -190,6 +192,13 @@
   staging.style.cssText = "position:absolute;left:-99999px;top:0;visibility:hidden";
   book.appendChild(staging);
 
+  const escT = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  function enFits(pg, extra) {         // would this page's English (plus `extra`) fit at the minimum scale?
+    if (pg.opts.cover) return true;
+    const list = extra ? pg.en.concat([extra]) : pg.en;
+    pg.enBox.innerHTML = list.map((x) => `<p class="${x.k === "p" ? "" : x.k}">${escT(x.t)}</p>`).join("");
+    return pg.enBox.scrollHeight <= pg.enBox.clientHeight + 1;
+  }
   function enSplit(en, ratio) {
     if (ratio >= 1) return [en, ""];
     if (ratio <= 0) return ["", en];
@@ -210,14 +219,14 @@
     p.className = (b.k === "p" ? "" : b.k) + (cont ? " cont" : "");
     p.textContent = b.zh;
     pg.zh.appendChild(p);
-    if (fits(pg)) { pg.en.push({ k: b.k, t: b.en }); return null; }
+    if (fits(pg) && enFits(pg, { k: b.k, t: b.en })) { pg.en.push({ k: b.k, t: b.en }); return null; }
     // unsplittable kinds, or nothing fits: move whole block to next page
     if (b.k !== "p" && b.k !== "quote" && b.k !== "prompt") { p.remove(); return { b, cont }; }
     let lo = 0, hi = b.zh.length;
     while (lo < hi) {                                   // largest prefix that fits
       const mid = Math.ceil((lo + hi) / 2);
       p.textContent = b.zh.slice(0, mid);
-      if (fits(pg)) lo = mid; else hi = mid - 1;
+      if (fits(pg) && enFits(pg, { k: b.k, t: enSplit(b.en, mid / b.zh.length)[0] })) lo = mid; else hi = mid - 1;
     }
     if (lo < 8) { p.remove(); return { b, cont }; }
     p.textContent = b.zh.slice(0, lo);
@@ -272,6 +281,7 @@
   // 4. fill contents page numbers + links
   tocRows.forEach(({ row, i }) => { row.querySelector(".n").textContent = pieceStart[i]; row.dataset.go = pieceStart[i]; });
 
+  pages.forEach((pg) => pg.enBox.remove());
   // 5. English layers, running heads, folios
   const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   pages.forEach((pg) => {
